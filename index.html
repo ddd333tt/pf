@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>마음을 담은 꽃다발</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --cream:#F7F1E8; --cream-deep:#EFE6D6; --ink:#33291F; --ink-soft:#6E6152;
+  --line: rgba(51,41,31,0.12); --accent:#C77B86; --accent-soft:#EFD4D8; --sage:#8A9A7E; --white:#FFFEFB;
+  --ls-label: 0.12em; --ls-heading: -0.01em; --ls-body: 0em; --ls-btn: 0.01em;
+  --pad: clamp(18px, 6vw, 26px);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Noto Sans KR', sans-serif; letter-spacing: var(--ls-body);
+  background: linear-gradient(180deg, #E9E2D2 0%, #DCD3BE 100%); color:var(--ink);
+  display:flex; align-items:center; justify-content:center; min-height:100vh; min-height:100dvh; padding:24px 12px;
+}
+.phone{
+  width:100%; max-width:430px; min-width:320px; height:844px; max-height:92vh;
+  background:var(--cream); border-radius:44px;
+  box-shadow: 0 30px 70px rgba(51,41,31,0.35), 0 0 0 10px #2b2620, 0 0 0 12px rgba(0,0,0,0.15);
+  overflow:hidden; position:relative; display:flex; flex-direction:column; margin:0 auto;
+}
+@media (max-width:480px){
+  body{ padding:0; align-items:stretch; }
+  .phone{ max-width:100%; min-width:0; height:100dvh; max-height:none; border-radius:0; box-shadow:none; margin:0; }
+  .notch{ display:none; }
+}
+.notch{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:24px; background:#2b2620; border-radius:0 0 16px 16px; z-index:50; }
+.screen{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  padding: clamp(44px,12vw,56px) var(--pad) var(--pad);
+  opacity:0; pointer-events:none; transform: translateX(24px);
+  transition: opacity .4s ease, transform .4s ease; overflow-y:auto;
+}
+.screen.active{ opacity:1; pointer-events:auto; transform:translateX(0); }
+.eyebrow{ font-size:12px; letter-spacing: var(--ls-label); color: var(--ink-soft); font-weight:600; text-transform:uppercase; margin-bottom:6px; }
+.qtitle{ font-family:'Gowun Batang', serif; font-size: clamp(21px,6vw,26px); letter-spacing: var(--ls-heading); line-height:1.4; margin-bottom:6px; }
+.qsub{ font-size:13px; letter-spacing: var(--ls-body); color:var(--ink-soft); margin-bottom:22px; line-height:1.5; }
+.progress-wrap{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+.progress-bar{ flex:1; height:4px; background:var(--line); border-radius:4px; overflow:hidden; }
+.progress-fill{ height:100%; width:0%; background: var(--accent); border-radius:4px; transition: width .5s ease, background .5s ease; }
+.progress-num{ font-size:11px; letter-spacing: var(--ls-body); color:var(--ink-soft); font-variant-numeric: tabular-nums; min-width:34px; text-align:right; }
+.back-btn{
+  position:absolute; top: clamp(44px,12vw,52px); left:var(--pad); width:32px; height:32px; border-radius:50%;
+  background:var(--white); border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:5; font-size:15px; color:var(--ink);
+}
+.bouquet-mini{ position:absolute; top:8px; right:18px; width:44px; height:44px; z-index:5; }
+.opt{
+  background:var(--white); border:1.5px solid var(--line); border-radius:16px; padding:14px 16px;
+  font-size:14.5px; font-weight:500; letter-spacing: var(--ls-body); color:var(--ink); cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between;
+  transition: border-color .2s ease, background .2s ease, transform .15s ease;
+}
+.opt:active{ transform: scale(0.98); }
+.opt .tag{ font-size:17px; }
+.opt.selected{ border-color:var(--accent); background: var(--accent-soft); }
+.opt-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:4px; }
+.opt-grid .opt{ justify-content:flex-start; gap:8px; }
+.opt-grid .opt.wide{ grid-column: span 2; justify-content:center; }
+.custom-input-wrap{ margin-top:12px; display:none; }
+.custom-input-wrap.show{ display:block; }
+.custom-input-wrap input{
+  width:100%; border:1.5px solid var(--line); border-radius:14px; padding:13px 14px; font-size:14px;
+  font-family:'Noto Sans KR', sans-serif; letter-spacing: var(--ls-body); background:var(--white); color:var(--ink);
+}
+.custom-input-wrap input:focus{ outline:2px solid var(--accent); border-color:transparent; }
+.custom-input-wrap .hint{ font-size:11px; letter-spacing:var(--ls-body); color:var(--ink-soft); margin-top:7px; }
+.color-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(56px,1fr)); gap: 14px 6px; margin-top:6px; }
+.color-cell{ display:flex; flex-direction:column; align-items:center; gap:7px; cursor:pointer; position:relative; }
+.swatch{ width:42px; height:42px; border-radius:50%; border:2px solid transparent; transition: border-color .2s ease, transform .15s ease; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+.color-cell.selected .swatch{ border-color: var(--ink); transform: scale(1.08); }
+.color-cell .order-badge{
+  position:absolute; top:-4px; right:4px; width:16px; height:16px; border-radius:50%;
+  background:var(--ink); color:var(--cream); font-size:9px; font-weight:700; display:none;
+  align-items:center; justify-content:center; letter-spacing:0;
+}
+.color-cell.selected .order-badge{ display:flex; }
+.color-cell span{ font-size:10px; letter-spacing: var(--ls-body); color:var(--ink-soft); font-weight:500; text-align:center; }
+.color-cell.none-cell .swatch{ background: repeating-conic-gradient(#e4dccb 0% 25%, #f7f1e8 0% 50%) 0 0/14px 14px; }
+.month-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:6px; }
+.month-cell{ background:var(--white); border:1.5px solid var(--line); border-radius:14px; padding:14px 0; text-align:center; font-size:14px; font-weight:600; letter-spacing:var(--ls-body); cursor:pointer; transition: border-color .2s ease, background .2s ease; }
+.month-cell.selected{ border-color:var(--accent); background:var(--accent-soft); }
+.month-any{ grid-column: span 4; text-align:center; padding:13px 0; }
+.budget-list{ display:flex; flex-direction:column; gap:9px; margin-top:6px; }
+.budget-opt{
+  background:var(--white); border:1.5px solid var(--line); border-radius:16px; padding:16px 18px;
+  display:flex; align-items:baseline; justify-content:space-between; cursor:pointer;
+  transition: border-color .2s ease, background .2s ease;
+}
+.budget-opt .amt{ font-family:'Gowun Batang', serif; font-size:19px; letter-spacing:var(--ls-heading); }
+.budget-opt .desc{ font-size:11px; letter-spacing:var(--ls-body); color:var(--ink-soft); }
+.budget-opt.selected{ border-color:var(--accent); background:var(--accent-soft); }
+.next-btn{
+  margin-top:auto; width:100%; padding:16px; border:none; border-radius:18px; background:var(--ink); color:var(--cream);
+  font-size:14.5px; font-weight:600; font-family:'Noto Sans KR', sans-serif; letter-spacing: var(--ls-btn); cursor:pointer;
+  transition: opacity .2s ease, background .3s ease;
+}
+.next-btn:disabled{ opacity:0.35; pointer-events:none; }
+.next-btn.accent{ background:var(--accent); color:var(--white); }
+#screen-home{ padding-top:0; justify-content:center; text-align:left; }
+.home-art{ height:190px; display:flex; align-items:center; justify-content:center; margin-bottom:4px; }
+.home-eyebrow{ font-size:12px; letter-spacing:var(--ls-label); text-transform:uppercase; color:var(--ink-soft); font-weight:600; margin-bottom:12px; }
+.home-title{ font-family:'Gowun Batang', serif; font-size: clamp(24px,7vw,30px); letter-spacing:var(--ls-heading); line-height:1.42; margin-bottom:12px; }
+.home-title em{ font-style:normal; color:var(--accent); }
+.home-sub{ font-size:13.5px; letter-spacing:var(--ls-body); color:var(--ink-soft); line-height:1.6; margin-bottom:28px; }
+.start-btn{ width:100%; padding:17px; border:none; border-radius:18px; background:var(--ink); color:var(--cream); font-size:15px; font-weight:600; letter-spacing:var(--ls-btn); cursor:pointer; }
+.home-foot{ margin-top:14px; font-size:11px; letter-spacing:var(--ls-body); color:var(--ink-soft); text-align:center; }
+#screen-loading{ align-items:center; justify-content:center; text-align:center; }
+.loading-stem{ width:60px; height:60px; margin-bottom:20px; animation: sway 1.8s ease-in-out infinite; }
+@keyframes sway{ 0%,100%{ transform:rotate(-4deg);} 50%{ transform:rotate(4deg);} }
+.loading-text{ font-family:'Gowun Batang', serif; font-size:16.5px; letter-spacing:var(--ls-heading); margin-bottom:6px; }
+.loading-sub{ font-size:12px; letter-spacing:var(--ls-body); color:var(--ink-soft); }
+#screen-result{ padding-top:44px; }
+.result-hero{ background: linear-gradient(160deg, var(--accent-soft), var(--cream-deep)); border-radius:24px; padding:24px 20px 20px; margin-bottom:20px; position:relative; overflow:hidden; }
+.result-eyebrow{ font-size:11px; letter-spacing:var(--ls-label); text-transform:uppercase; color:var(--ink-soft); font-weight:600; margin-bottom:8px;}
+.result-title{ font-family:'Gowun Batang', serif; font-size:21px; letter-spacing:var(--ls-heading); line-height:1.4; margin-bottom:12px; max-width:200px;}
+.result-price{ font-size:13.5px; letter-spacing:var(--ls-body); font-weight:600; color:var(--ink); }
+.result-svg-wrap{ position:absolute; right:-4px; bottom:-8px; width:120px; height:140px; }
+.section-label{ font-size:11px; letter-spacing:var(--ls-label); text-transform:uppercase; color:var(--ink-soft); font-weight:700; margin: 20px 0 10px; }
+.compose-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:8px;}
+.compose-row{ display:flex; align-items:center; justify-content:space-between; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:12px 14px; cursor:pointer; transition: border-color .2s ease, transform .1s ease; }
+.compose-row:active{ transform:scale(0.98); }
+.compose-row:hover{ border-color:var(--accent); }
+.compose-role{ font-size:10px; letter-spacing:var(--ls-label); color:var(--ink-soft); font-weight:700; width:50px; text-transform:uppercase;}
+.compose-mid{ flex:1; font-size:13.5px; letter-spacing:var(--ls-body); font-weight:500; padding-left:4px;}
+.compose-amt{ font-size:12px; letter-spacing:var(--ls-body); color:var(--ink-soft); margin-right:6px;}
+.compose-arrow{ font-size:12px; color:var(--ink-soft); }
+.meaning-card{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:15px 17px; margin-bottom:9px; }
+.meaning-flower{ font-size:13px; letter-spacing:var(--ls-body); font-weight:700; margin-bottom:4px; }
+.meaning-text{ font-size:12px; letter-spacing:var(--ls-body); color:var(--ink-soft); line-height:1.55;}
+.message-card{ margin-top:18px; background:var(--ink); color:var(--cream); border-radius:18px; padding:19px 19px; font-family:'Gowun Batang', serif; font-size:14.5px; letter-spacing:var(--ls-heading); line-height:1.6; }
+.result-actions{ display:flex; gap:9px; margin:22px 0 8px; }
+.result-actions button{ flex:1; padding:14px; border-radius:16px; border:1.5px solid var(--line); background:var(--white); font-size:12.5px; letter-spacing:var(--ls-btn); font-weight:600; color:var(--ink); cursor:pointer; }
+.result-actions button.primary{ background:var(--ink); color:var(--cream); border-color:var(--ink); }
+.modal-overlay{ position:absolute; inset:0; background:rgba(51,41,31,0.55); display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s ease; z-index:80; }
+.modal-overlay.show{ opacity:1; pointer-events:auto; }
+.modal-sheet{ width:100%; max-height:70%; background:var(--cream); border-radius:26px 26px 0 0; padding:22px var(--pad) calc(var(--pad) + 8px); overflow-y:auto; transform: translateY(16px); transition: transform .3s ease; }
+.modal-overlay.show .modal-sheet{ transform: translateY(0); }
+.modal-handle{ width:38px; height:4px; background:var(--line); border-radius:4px; margin:0 auto 18px; }
+.modal-role{ font-size:10.5px; letter-spacing:var(--ls-label); color:var(--accent); font-weight:700; text-transform:uppercase; margin-bottom:6px; }
+.modal-name{ font-family:'Gowun Batang', serif; font-size:21px; letter-spacing:var(--ls-heading); margin-bottom:10px; }
+.modal-meaning{ font-size:13.5px; letter-spacing:var(--ls-body); color:var(--ink-soft); line-height:1.65; margin-bottom:20px; }
+.modal-close{ width:100%; padding:14px; border:none; border-radius:16px; background:var(--ink); color:var(--cream); font-size:13.5px; font-weight:600; letter-spacing:var(--ls-btn); cursor:pointer; }
+::-webkit-scrollbar{ width:0; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="notch"></div>
+
+  <div class="screen active" id="screen-home">
+    <div class="home-eyebrow">Bouquet, made to mean it</div>
+    <div class="home-art"><svg viewBox="0 0 160 160" width="150" height="150"><g id="home-bouquet-svg"></g></svg></div>
+    <div class="home-title">누구에게,<br/>어떤 <em>마음</em>을<br/>전하고 싶나요?</div>
+    <div class="home-sub">몇 가지만 알려주시면 당신의 마음과 계절, 상황에<br/>어울리는 꽃다발 한 다발을 설계해드릴게요.</div>
+    <button class="start-btn" onclick="goTo('q1')">꽃다발 추천받기</button>
+    <div class="home-foot">꽃을 몰라도 괜찮아요 · 1분이면 충분해요</div>
+  </div>
+
+  <div class="screen" id="screen-q1">
+    <div class="back-btn" onclick="goTo('home')">←</div>
+    <svg class="bouquet-mini" viewBox="0 0 60 60"><g id="mini-bouquet-q1"></g></svg>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:16.6%"></div></div><div class="progress-num">1 / 6</div></div>
+    <div class="eyebrow">Question 1</div>
+    <div class="qtitle">어떤 마음으로<br/>꽃을 선물하나요?</div>
+    <div class="qsub">선물하는 이유가 꽃다발의 의미와 어울리는 꽃을 결정해요.</div>
+    <div class="opt-grid" id="opts-reason"></div>
+    <div class="custom-input-wrap" id="reason-custom-wrap">
+      <input id="reason-custom-input" type="text" placeholder="예: 이사 축하, 퇴사 응원, 그냥 보고 싶어서…" maxlength="40" oninput="onCustomReasonInput()"/>
+      <div class="hint">직접 적어주신 이유는 결과 화면 문장에도 자연스럽게 반영돼요.</div>
+    </div>
+    <button class="next-btn accent" id="reason-next-btn" style="display:none" onclick="goTo('q2')">다음</button>
+  </div>
+
+  <div class="screen" id="screen-q2">
+    <div class="back-btn" onclick="goTo('q1')">←</div>
+    <svg class="bouquet-mini" viewBox="0 0 60 60"><g id="mini-bouquet-q2"></g></svg>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:33.2%"></div></div><div class="progress-num">2 / 6</div></div>
+    <div class="eyebrow">Question 2</div>
+    <div class="qtitle">누구에게<br/>선물하나요?</div>
+    <div class="qsub">받는 사람에 따라 어울리는 분위기와 꽃말이 달라져요.</div>
+    <div class="opt-grid" id="opts-target"></div>
+    <div class="custom-input-wrap" id="target-custom-wrap">
+      <input id="target-custom-input" type="text" placeholder="예: 은사님, 짝사랑하는 사람, 이웃…" maxlength="30" oninput="onCustomTargetInput()"/>
+      <div class="hint">누구에게 선물하는지에 맞춰 꽃의 의미도 달라져요.</div>
+    </div>
+    <button class="next-btn accent" id="target-next-btn" style="display:none" onclick="goTo('q3')">다음</button>
+  </div>
+
+  <div class="screen" id="screen-q3">
+    <div class="back-btn" onclick="goTo('q2')">←</div>
+    <svg class="bouquet-mini" viewBox="0 0 60 60"><g id="mini-bouquet-q3"></g></svg>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:49.8%"></div></div><div class="progress-num">3 / 6</div></div>
+    <div class="eyebrow">Question 3</div>
+    <div class="qtitle">받는 분의<br/>성별이 있나요?</div>
+    <div class="qsub">스타일을 조금 더 세심하게 맞춰드릴게요.</div>
+    <div class="opt-grid" id="opts-gender"></div>
+  </div>
+
+  <div class="screen" id="screen-q4">
+    <div class="back-btn" onclick="goTo('q3')">←</div>
+    <svg class="bouquet-mini" viewBox="0 0 60 60"><g id="mini-bouquet-q4"></g></svg>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:66.4%"></div></div><div class="progress-num">4 / 6</div></div>
+    <div class="eyebrow">Question 4</div>
+    <div class="qtitle">예산은<br/>어느 정도인가요?</div>
+    <div class="qsub">예산에 맞춰 꽃의 종류와 양을 구성해드려요.</div>
+    <div class="budget-list" id="opts-budget"></div>
+    <div class="custom-input-wrap" id="budget-custom-wrap">
+      <input id="budget-custom-input" type="text" inputmode="numeric" placeholder="예: 45000" oninput="onBudgetCustomInput()"/>
+      <div class="hint">숫자만 입력해주세요 (원 단위)</div>
+    </div>
+    <button class="next-btn accent" id="budget-next-btn" style="display:none" disabled onclick="confirmBudgetCustom()">다음</button>
+  </div>
+
+  <div class="screen" id="screen-q5">
+    <div class="back-btn" onclick="goTo('q4')">←</div>
+    <svg class="bouquet-mini" viewBox="0 0 60 60"><g id="mini-bouquet-q5"></g></svg>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:83%"></div></div><div class="progress-num">5 / 6</div></div>
+    <div class="eyebrow">Question 5</div>
+    <div class="qtitle">언제쯤<br/>전달하나요?</div>
+    <div class="qsub">그 시기에 피는 제철 꽃 위주로 추천해드려요.</div>
+    <div class="month-grid" id="opts-month"></div>
+  </div>
+
+  <div class="screen" id="screen-q6">
+    <div class="back-btn" onclick="goTo('q5')">←</div>
+    <svg class="bouquet-mini" viewBox="0 0 60 60"><g id="mini-bouquet-q6"></g></svg>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-num">6 / 6</div></div>
+    <div class="eyebrow">Question 6</div>
+    <div class="qtitle">원하는 색이<br/>있나요?</div>
+    <div class="qsub">최대 3개까지 고를 수 있어요. 잘 모르겠다면 '상관없어요'를 골라도 좋아요.</div>
+    <div class="color-grid" id="opts-color"></div>
+    <button class="next-btn accent" id="submit-btn" disabled onclick="startLoading()">꽃다발 만들기</button>
+  </div>
+
+  <div class="screen" id="screen-loading">
+    <svg class="loading-stem" viewBox="0 0 64 64"><g id="loading-svg"></g></svg>
+    <div class="loading-text">마음에 어울리는 꽃을 고르는 중</div>
+    <div class="loading-sub">계절·색·꽃말·상황을 맞춰보고 있어요…</div>
+  </div>
+
+  <div class="screen" id="screen-result">
+    <div class="back-btn" onclick="goTo('home')">←</div>
+    <div class="result-hero">
+      <div class="result-eyebrow" id="res-eyebrow">RECOMMENDED BOUQUET</div>
+      <div class="result-title" id="res-title">-</div>
+      <div class="result-price" id="res-price">-</div>
+      <svg class="result-svg-wrap" viewBox="0 0 160 180"><g id="result-bouquet-svg"></g></svg>
+    </div>
+    <div class="section-label">꽃다발 구성 · 눌러서 자세히 보기</div>
+    <div class="compose-list" id="compose-list"></div>
+    <div class="section-label">왜 이 꽃을 골랐을까요</div>
+    <div id="meaning-list"></div>
+    <div class="message-card" id="message-card">-</div>
+    <div class="result-actions">
+      <button onclick="goTo('home')">다시 추천받기</button>
+      <button class="primary">꽃집 찾기</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="flower-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-role" id="modal-role">MAIN</div>
+      <div class="modal-name" id="modal-name">-</div>
+      <div class="modal-meaning" id="modal-meaning">-</div>
+      <button class="modal-close" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 한국어 조사 처리 ================= */
+function lastChar(str){ return (str||'').trim().slice(-1); }
+function hasBatchim(ch){ const code = ch.charCodeAt(0); if(code < 0xAC00 || code > 0xD7A3) return false; return (code - 0xAC00) % 28 !== 0; }
+function josaEul(word){ return hasBatchim(lastChar(word)) ? '을' : '를'; }
+function josaRa(word){ return hasBatchim(lastChar(word)) ? '이라는' : '라는'; }
+
+/* ================= 데이터 ================= */
+const REASONS = [
+  {id:'birthday', label:'생일', icon:'🎂'}, {id:'anniversary', label:'기념일', icon:'💫'},
+  {id:'confession', label:'고백', icon:'🌙'}, {id:'celebrate', label:'축하', icon:'🎉'},
+  {id:'thanks', label:'감사', icon:'🙏'}, {id:'comfort', label:'위로', icon:'🕊️'},
+  {id:'cheer', label:'응원', icon:'✨'}, {id:'none', label:'특별한 이유 없음', icon:'🌿'},
+  {id:'custom', label:'직접 입력', icon:'✍️', wide:true},
+];
+const TARGETS = [
+  {id:'lover', label:'연인', icon:'💗'}, {id:'friend', label:'친구', icon:'🤍'},
+  {id:'parent', label:'부모님', icon:'🌾'}, {id:'colleague', label:'동료', icon:'🤝'},
+  {id:'self', label:'나', icon:'🌙', wide:true}, {id:'custom', label:'직접 입력', icon:'✍️', wide:true},
+];
+const GENDERS = [
+  {id:'female', label:'여성', icon:'👩'}, {id:'male', label:'남성', icon:'👨'}, {id:'any', label:'상관없어요', icon:'🌈', wide:true},
+];
+const BUDGETS = [
+  {id:10000, label:'₩10,000', desc:'가볍게 전하는 미니 꽃다발'}, {id:20000, label:'₩20,000', desc:'소소하지만 확실한 마음'},
+  {id:30000, label:'₩30,000', desc:'가장 인기 있는 구성'}, {id:50000, label:'₩50,000', desc:'풍성하고 특별한 구성'},
+  {id:70000, label:'₩70,000+', desc:'가장 화려한 프리미엄 구성'},
+];
+const MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
+
+const COLORS = [
+  {id:'pink', label:'핑크', hex:'#E7A9B6'}, {id:'rose', label:'로즈', hex:'#D46B87'},
+  {id:'red', label:'레드', hex:'#C3556A'}, {id:'burgundy', label:'버건디', hex:'#7C3B4C'},
+  {id:'white', label:'화이트', hex:'#F7F3EA', border:true}, {id:'ivory', label:'아이보리', hex:'#EFE6D3', border:true},
+  {id:'yellow', label:'옐로우', hex:'#EFC868'}, {id:'chartreuse', label:'연두', hex:'#C7D66B'},
+  {id:'orange', label:'오렌지', hex:'#E8934F'}, {id:'peach', label:'피치', hex:'#E9B48C'}, {id:'coral', label:'코랄', hex:'#E88A78'},
+  {id:'purple', label:'퍼플', hex:'#B79BC7'}, {id:'lavender', label:'라벤더', hex:'#C9BFE0'},
+  {id:'blue', label:'블루', hex:'#8FAFC7'}, {id:'navy', label:'네이비', hex:'#3F5266'},
+  {id:'mint', label:'민트', hex:'#A7CDBB'}, {id:'green', label:'그린', hex:'#8FA383'},
+  {id:'gray', label:'그레이', hex:'#B9B2A5'}, {id:'none', label:'상관없어요', hex:null},
+];
+const COLOR_ALIAS = { ivory:'white', lavender:'purple', mint:'green', coral:'orange', rose:'pink', chartreuse:'green', navy:'blue', gray:'white' };
+
+/* ================= 꽃 DB (첨부 꽃말 명단 기반, 100종 이상) ================= */
+/* MAIN: 표시명/종/색/제철(peak)/연중여부(yr)/어울리는 상황(occ)/로맨틱여부(rom)/꽃말 */
+const MAIN_DB = [
+{name:'핑크 장미',species:'장미',color:'pink',peak:[5,6],yr:true,occ:['confession','anniversary','celebrate'],rom:true,meaning:'행복한 사랑과 감사의 마음을 상징해요.'},
+{name:'레드 장미',species:'장미',color:'red',peak:[5,6],yr:true,occ:['confession','anniversary','celebrate'],rom:true,meaning:'열렬한 사랑과 뜨거운 열정을 상징해요.'},
+{name:'옐로우 장미',species:'장미',color:'yellow',peak:[5,6],yr:true,occ:['thanks','celebrate'],rom:false,meaning:'우정과 밝은 에너지를 상징해요.'},
+{name:'화이트 장미',species:'장미',color:'white',peak:[5,6],yr:true,occ:['celebrate','thanks'],rom:false,meaning:'순결과 청순함을 상징해요.'},
+{name:'피치 장미',species:'장미',color:'peach',peak:[5,6],yr:true,occ:['confession','anniversary'],rom:true,meaning:'다정함과 은은한 설렘을 담고 있어요.'},
+{name:'버건디 장미',species:'장미',color:'burgundy',peak:[9,10],yr:true,occ:['anniversary','celebrate'],rom:true,meaning:'깊고 성숙한 사랑을 상징해요.'},
+{name:'레드 튤립',species:'튤립',color:'red',peak:[4],yr:true,occ:['confession','birthday'],rom:true,meaning:'사랑의 고백을 상징해요.'},
+{name:'옐로우 튤립',species:'튤립',color:'yellow',peak:[4],yr:true,occ:['birthday','cheer','none'],rom:false,meaning:'밝은 미소와 희망을 나타내요.'},
+{name:'퍼플 튤립',species:'튤립',color:'purple',peak:[4],yr:true,occ:['anniversary','birthday'],rom:true,meaning:'영원한 사랑을 뜻해요.'},
+{name:'화이트 튤립',species:'튤립',color:'white',peak:[4],yr:true,occ:['birthday','none'],rom:false,meaning:'순수하고 담백한 마음을 전해요.'},
+{name:'레드 카네이션',species:'카네이션',color:'red',peak:[5],yr:true,occ:['thanks','comfort','birthday'],rom:false,meaning:'존경하는 마음을 담은 어머니의 사랑을 상징해요.'},
+{name:'핑크 카네이션',species:'카네이션',color:'pink',peak:[5],yr:true,occ:['thanks','comfort','birthday'],rom:false,meaning:'감사와 변치 않는 마음을 뜻해요.'},
+{name:'화이트 카네이션',species:'카네이션',color:'white',peak:[5],yr:true,occ:['thanks','comfort'],rom:false,meaning:'순수한 마음과 그리움을 담고 있어요.'},
+{name:'핑크 작약',species:'작약',color:'pink',peak:[5,6],yr:false,occ:['anniversary','celebrate'],rom:false,meaning:'수줍고 소중한 마음을 담고 있어요.'},
+{name:'화이트 작약',species:'작약',color:'white',peak:[5,6],yr:false,occ:['anniversary','celebrate'],rom:false,meaning:'단정하고 우아한 아름다움을 상징해요.'},
+{name:'퍼플 수국',species:'수국',color:'purple',peak:[6,7],yr:false,occ:['thanks','comfort'],rom:false,meaning:'풍성하고 진심 어린 존재감을 더해요.'},
+{name:'블루 수국',species:'수국',color:'blue',peak:[6,7],yr:false,occ:['thanks','comfort'],rom:false,meaning:'차분하고 깊은 진심을 담고 있어요.'},
+{name:'핑크 수국',species:'수국',color:'pink',peak:[6,7],yr:false,occ:['thanks','comfort'],rom:false,meaning:'다정하고 풍성한 마음을 전해요.'},
+{name:'옐로우 해바라기',species:'해바라기',color:'yellow',peak:[7,8,9],yr:false,occ:['cheer','celebrate'],rom:false,meaning:'존경과 동경의 마음을 상징해요.'},
+{name:'화이트 국화',species:'국화',color:'white',peak:[10,11],yr:true,occ:['comfort','thanks'],rom:false,meaning:'진실함과 성실함을 상징해요.'},
+{name:'그린 국화',species:'국화',color:'green',peak:[10,11],yr:true,occ:['comfort','thanks'],rom:false,meaning:'차분하고 세련된 분위기를 더해요.'},
+{name:'핑크 코스모스',species:'코스모스',color:'pink',peak:[9,10],yr:false,occ:['none','comfort'],rom:false,meaning:'조화와 순수한 마음을 뜻해요.'},
+{name:'화이트 코스모스',species:'코스모스',color:'white',peak:[9,10],yr:false,occ:['none','comfort'],rom:false,meaning:'맑고 소박한 마음을 담고 있어요.'},
+{name:'오렌지 다알리아',species:'다알리아',color:'orange',peak:[9,10],yr:false,occ:['celebrate','thanks'],rom:false,meaning:'우아함과 감사의 마음을 상징해요.'},
+{name:'퍼플 다알리아',species:'다알리아',color:'purple',peak:[9,10],yr:false,occ:['celebrate','thanks'],rom:false,meaning:'품격 있는 감사의 마음을 전해요.'},
+{name:'버건디 다알리아',species:'다알리아',color:'burgundy',peak:[9,10],yr:false,occ:['celebrate','thanks'],rom:false,meaning:'깊이 있는 우아함을 상징해요.'},
+{name:'레드 동백꽃',species:'동백꽃',color:'red',peak:[12,1,2],yr:false,occ:['comfort','anniversary'],rom:false,meaning:'겸손한 아름다움을 상징해요.'},
+{name:'화이트 매화',species:'매화',color:'white',peak:[2,3],yr:false,occ:['none','birthday'],rom:false,meaning:'고결함과 기품을 상징해요.'},
+{name:'핑크 매화',species:'매화',color:'pink',peak:[2,3],yr:false,occ:['none','birthday'],rom:false,meaning:'봄을 알리는 은은한 설렘을 담고 있어요.'},
+{name:'핑크 벚꽃',species:'벚꽃',color:'pink',peak:[4],yr:false,occ:['celebrate','none'],rom:false,meaning:'순결하고 찬란한 아름다움을 상징해요.'},
+{name:'화이트 벚꽃',species:'벚꽃',color:'white',peak:[4],yr:false,occ:['celebrate','none'],rom:false,meaning:'맑고 깨끗한 시작을 상징해요.'},
+{name:'핑크 진달래',species:'진달래',color:'pink',peak:[3,4],yr:false,occ:['none','cheer'],rom:false,meaning:'절제와 삶의 기쁨을 상징해요.'},
+{name:'옐로우 개나리',species:'개나리',color:'yellow',peak:[3,4],yr:false,occ:['cheer','birthday'],rom:false,meaning:'희망과 기대를 상징해요.'},
+{name:'옐로우 수선화',species:'수선화',color:'yellow',peak:[1,2,3],yr:false,occ:['birthday','cheer'],rom:false,meaning:'자기 존중과 당당함을 상징해요.'},
+{name:'화이트 수선화',species:'수선화',color:'white',peak:[1,2,3],yr:false,occ:['birthday','cheer'],rom:false,meaning:'맑고 단정한 존중의 마음을 담고 있어요.'},
+{name:'퍼플 라넌큘러스',species:'라넌큘러스',color:'purple',peak:[2,3,4],yr:true,occ:['confession','celebrate'],rom:true,meaning:'매력과 매혹을 상징해요.'},
+{name:'핑크 라넌큘러스',species:'라넌큘러스',color:'pink',peak:[2,3,4],yr:true,occ:['confession','celebrate'],rom:true,meaning:'사랑스럽고 화사한 매력을 담고 있어요.'},
+{name:'오렌지 라넌큘러스',species:'라넌큘러스',color:'orange',peak:[2,3,4],yr:true,occ:['celebrate'],rom:false,meaning:'생기 있는 매력을 더해요.'},
+{name:'화이트 백합',species:'백합',color:'white',peak:[6,7],yr:true,occ:['celebrate','comfort'],rom:false,meaning:'순결하고 깨끗한 마음을 상징해요.'},
+{name:'오렌지 나리꽃',species:'나리꽃',color:'orange',peak:[7,8],yr:false,occ:['celebrate'],rom:false,meaning:'순수하고 강인한 아름다움을 상징해요.'},
+{name:'버건디 모란',species:'모란',color:'burgundy',peak:[4,5],yr:false,occ:['celebrate'],rom:false,meaning:'부귀와 영화를 상징해요.'},
+{name:'화이트 목련',species:'목련',color:'white',peak:[3,4],yr:false,occ:['celebrate','birthday'],rom:false,meaning:'고귀함과 자연을 향한 사랑을 상징해요.'},
+{name:'퍼플 자목련',species:'목련',color:'purple',peak:[3,4],yr:false,occ:['celebrate'],rom:false,meaning:'추억이 담긴 우아한 아름다움을 상징해요.'},
+{name:'핑크 백일홍',species:'백일홍',color:'pink',peak:[7,8],yr:false,occ:['thanks','celebrate'],rom:false,meaning:'인연과 우정을 상징해요.'},
+{name:'화이트 백일홍',species:'백일홍',color:'white',peak:[7,8],yr:false,occ:['thanks'],rom:false,meaning:'변치 않는 인연을 상징해요.'},
+{name:'퍼플 아네모네',species:'아네모네',color:'purple',peak:[2,3],yr:false,occ:['comfort'],rom:false,meaning:'설렘과 기대를 상징해요.'},
+{name:'레드 아마릴리스',species:'아마릴리스',color:'red',peak:[12,1],yr:false,occ:['celebrate'],rom:false,meaning:'자부심과 아름다움을 상징해요.'},
+{name:'화이트 백목련',species:'백목련',color:'white',peak:[3,4],yr:false,occ:['celebrate'],rom:false,meaning:'우아함과 고귀함을 상징해요.'},
+{name:'퍼플 히아신스',species:'히아신스',color:'purple',peak:[2,3],yr:false,occ:['cheer','birthday'],rom:false,meaning:'설레는 시작과 즐거움을 상징해요.'},
+{name:'핑크 히아신스',species:'히아신스',color:'pink',peak:[2,3],yr:false,occ:['cheer','birthday'],rom:false,meaning:'사랑스러운 설렘을 담고 있어요.'},
+{name:'화이트 히아신스',species:'히아신스',color:'white',peak:[2,3],yr:false,occ:['cheer','birthday'],rom:false,meaning:'순수한 즐거움을 상징해요.'},
+{name:'레드 포인세티아',species:'포인세티아',color:'red',peak:[12],yr:false,occ:['celebrate'],rom:false,meaning:'축복과 행운을 상징해요.'},
+{name:'화이트 크리스마스로즈',species:'크리스마스로즈',color:'white',peak:[12,1],yr:false,occ:['comfort'],rom:false,meaning:'위안과 위로를 상징해요.'},
+{name:'옐로우 크로커스',species:'크로커스',color:'yellow',peak:[2,3],yr:false,occ:['cheer'],rom:false,meaning:'젊음과 기쁨을 상징해요.'},
+{name:'퍼플 크로커스',species:'크로커스',color:'purple',peak:[2,3],yr:false,occ:['cheer'],rom:false,meaning:'절제와 고상함을 상징해요.'},
+{name:'화이트 스노드롭',species:'스노드롭',color:'white',peak:[1,2],yr:false,occ:['comfort'],rom:false,meaning:'희망과 위안을 상징해요.'},
+{name:'핑크 패랭이꽃',species:'패랭이꽃',color:'pink',peak:[5,6],yr:false,occ:['celebrate'],rom:false,meaning:'순결한 사랑스러움을 상징해요.'},
+{name:'화이트 칼라',species:'칼라',color:'white',peak:[5,6],yr:true,occ:['celebrate'],rom:false,meaning:'순수함과 아름다움을 상징해요.'},
+{name:'퍼플 칼라',species:'칼라',color:'purple',peak:[5,6],yr:true,occ:['celebrate'],rom:false,meaning:'기품 있는 아름다움을 상징해요.'},
+{name:'레드 칸나',species:'칸나',color:'red',peak:[7,8],yr:false,occ:['celebrate'],rom:false,meaning:'겸손함이 깃든 사랑을 상징해요.'},
+{name:'오렌지 칸나',species:'칸나',color:'orange',peak:[7,8],yr:false,occ:['celebrate','cheer'],rom:false,meaning:'활기찬 존재감을 더해요.'},
+{name:'화이트 초롱꽃',species:'초롱꽃',color:'white',peak:[6,7],yr:false,occ:['thanks'],rom:false,meaning:'감사와 겸손을 상징해요.'},
+{name:'퍼플 초롱꽃',species:'초롱꽃',color:'purple',peak:[6,7],yr:false,occ:['thanks'],rom:false,meaning:'은은한 감사를 상징해요.'},
+{name:'옐로우 황매화',species:'황매화',color:'yellow',peak:[4],yr:false,occ:['none','cheer'],rom:false,meaning:'청순함과 순결함을 상징해요.'},
+{name:'화이트 흰민들레',species:'흰민들레',color:'white',peak:[3,4],yr:false,occ:['cheer'],rom:false,meaning:'행복과 순수함을 상징해요.'},
+{name:'핑크 시클라멘',species:'시클라멘',color:'pink',peak:[11,12,1],yr:false,occ:['confession'],rom:true,meaning:'수줍고 조심스러운 마음을 담고 있어요.'},
+{name:'레드 히비스커스',species:'히비스커스',color:'red',peak:[7,8],yr:false,occ:['celebrate'],rom:false,meaning:'섬세한 아름다움을 상징해요.'},
+{name:'화이트 나도풍란',species:'나도풍란',color:'white',peak:[5,6],yr:false,occ:['celebrate'],rom:false,meaning:'순수한 사랑스러움을 상징해요.'},
+{name:'화이트 난초',species:'난초',color:'white',peak:[],yr:true,occ:['celebrate'],rom:false,meaning:'아름다운 순수함을 상징해요.'},
+{name:'오렌지 거베라',species:'거베라',color:'orange',peak:[],yr:true,occ:['cheer'],rom:false,meaning:'신비로운 매력을 상징해요.'},
+{name:'핑크 거베라',species:'거베라',color:'pink',peak:[],yr:true,occ:['cheer'],rom:false,meaning:'발랄한 에너지를 상징해요.'},
+{name:'화이트 목화',species:'목화',color:'white',peak:[9,10],yr:false,occ:['comfort','thanks'],rom:false,meaning:'어머니의 사랑처럼 포근한 마음을 상징해요.'},
+{name:'퍼플 도라지꽃',species:'도라지꽃',color:'purple',peak:[7,8],yr:false,occ:['anniversary'],rom:true,meaning:'변치 않는 사랑을 상징해요.'},
+{name:'블루 수레국화',species:'수레국화',color:'blue',peak:[5,6],yr:false,occ:['thanks'],rom:false,meaning:'섬세한 아름다움을 상징해요.'},
+{name:'화이트 연꽃',species:'연꽃',color:'white',peak:[7,8],yr:false,occ:['comfort'],rom:false,meaning:'청결함과 신성함을 상징해요.'},
+{name:'핑크 연꽃',species:'연꽃',color:'pink',peak:[7,8],yr:false,occ:['comfort'],rom:false,meaning:'맑고 고요한 마음을 상징해요.'},
+{name:'옐로우 애기똥풀',species:'애기똥풀',color:'yellow',peak:[4,5],yr:false,occ:['cheer'],rom:false,meaning:'다가올 행복을 상징해요.'},
+{name:'화이트 아카시아',species:'아카시아',color:'white',peak:[5],yr:false,occ:['thanks'],rom:false,meaning:'우정과 다정함을 상징해요.'},
+{name:'퍼플 아가판서스',species:'아가판서스',color:'purple',peak:[6,7],yr:false,occ:['confession'],rom:true,meaning:'사랑의 편지 같은 설렘을 상징해요.'},
+{name:'퍼플 버베나',species:'버베나',color:'purple',peak:[6,7,8],yr:false,occ:['thanks'],rom:false,meaning:'화합과 어우러짐을 상징해요.'},
+{name:'화이트 마가렛',species:'마가렛',color:'white',peak:[4,5],yr:false,occ:['confession'],rom:true,meaning:'사랑의 설렘을 담은 앙증맞은 꽃이에요.'},
+{name:'옐로우 루드베키아',species:'루드베키아',color:'yellow',peak:[7,8],yr:false,occ:['celebrate'],rom:false,meaning:'정의롭고 당당한 존재감을 상징해요.'},
+{name:'퍼플 루피너스',species:'루피너스',color:'purple',peak:[5,6],yr:false,occ:['celebrate'],rom:false,meaning:'행복한 기억을 상징해요.'},
+{name:'옐로우 천수국',species:'천수국',color:'yellow',peak:[7,8,9],yr:false,occ:['celebrate'],rom:false,meaning:'행복하고 사랑스러운 존재감을 상징해요.'},
+{name:'핑크 천리향',species:'천리향',color:'pink',peak:[2,3],yr:false,occ:['thanks'],rom:false,meaning:'은은한 존경을 상징해요.'},
+{name:'오렌지 참나리',species:'참나리',color:'orange',peak:[7,8],yr:false,occ:['celebrate'],rom:false,meaning:'강인하고 화려한 매력을 상징해요.'},
+{name:'퍼플 시계꽃',species:'시계꽃',color:'purple',peak:[7,8],yr:false,occ:['comfort'],rom:false,meaning:'믿음과 잔잔한 열정을 상징해요.'},
+{name:'화이트 해오라비난초',species:'해오라비난초',color:'white',peak:[7,8],yr:false,occ:['celebrate'],rom:false,meaning:'순수한 아름다움을 상징해요.'},
+{name:'핑크 해당화',species:'해당화',color:'pink',peak:[5,6],yr:false,occ:['confession'],rom:true,meaning:'사랑스러운 매혹을 상징해요.'},
+{name:'옐로우 호박꽃',species:'호박꽃',color:'yellow',peak:[7,8],yr:false,occ:['thanks'],rom:false,meaning:'따뜻한 환대의 마음을 상징해요.'},
+{name:'핑크 호야',species:'호야',color:'pink',peak:[],yr:true,occ:['thanks'],rom:false,meaning:'우정과 신뢰를 상징해요.'},
+{name:'화이트 눈꽃나무',species:'눈꽃나무',color:'white',peak:[4,5],yr:false,occ:['celebrate'],rom:false,meaning:'순결하고 깨끗한 인상을 더해요.'},
+{name:'레드 남천나무',species:'남천나무',color:'red',peak:[11,12],yr:false,occ:['celebrate'],rom:false,meaning:'행운과 번영을 상징해요.'},
+{name:'퍼플 노루귀',species:'노루귀',color:'purple',peak:[2,3],yr:false,occ:['thanks'],rom:false,meaning:'신뢰와 믿음을 상징해요.'},
+{name:'화이트 구절초',species:'구절초',color:'white',peak:[9,10],yr:false,occ:['thanks'],rom:false,meaning:'애정과 믿음을 상징해요.'},
+{name:'퍼플 더덕꽃',species:'더덕꽃',color:'purple',peak:[8,9],yr:false,occ:['thanks'],rom:false,meaning:'믿음과 신뢰를 상징해요.'},
+{name:'화이트 조팝나무',species:'조팝나무',color:'white',peak:[4,5],yr:false,occ:['celebrate'],rom:false,meaning:'노력 끝의 성취를 상징해요.'},
+{name:'핑크 철쭉',species:'철쭉',color:'pink',peak:[4,5],yr:false,occ:['celebrate'],rom:false,meaning:'삶의 즐거움을 상징해요.'},
+{name:'옐로우 금낭화',species:'금낭화',color:'pink',peak:[4,5],yr:false,occ:['thanks'],rom:false,meaning:'변치 않는 신뢰를 상징해요.'},
+{name:'퍼플 라일락',species:'라일락',color:'purple',peak:[4,5],yr:false,occ:['confession'],rom:true,meaning:'풋풋한 첫사랑의 감정을 상징해요.'},
+{name:'화이트 라일락',species:'라일락',color:'white',peak:[4,5],yr:false,occ:['celebrate'],rom:false,meaning:'순결한 마음을 상징해요.'},
+];
+
+/* SUB */
+const SUB_DB = [
+{name:'화이트 리시안셔스',species:'리시안셔스',color:'white',peak:[],yr:true,occ:['anniversary','celebrate','thanks'],rom:false,meaning:'은은하고 우아한 분위기를 더해요.'},
+{name:'퍼플 리시안셔스',species:'리시안셔스',color:'purple',peak:[],yr:true,occ:['anniversary','celebrate','thanks'],rom:false,meaning:'깊이 있는 우아함을 더해요.'},
+{name:'핑크 리시안셔스',species:'리시안셔스',color:'pink',peak:[],yr:true,occ:['anniversary','celebrate','thanks'],rom:false,meaning:'부드럽고 다정한 인상을 더해요.'},
+{name:'퍼플 라벤더',species:'라벤더',color:'purple',peak:[5,6],yr:true,occ:['comfort'],rom:false,meaning:'기다림과 정숙함을 상징해요.'},
+{name:'옐로우 프리지아',species:'프리지아',color:'yellow',peak:[2,3],yr:true,occ:['cheer','birthday'],rom:false,meaning:'설렘 가득한 봄의 전령 같은 꽃이에요.'},
+{name:'퍼플 스토크',species:'스토크',color:'purple',peak:[3,4],yr:true,occ:['celebrate'],rom:false,meaning:'영원한 아름다움을 상징해요.'},
+{name:'화이트 은방울꽃',species:'은방울꽃',color:'white',peak:[5],yr:false,occ:['anniversary'],rom:false,meaning:'다시 찾은 행복을 상징해요.'},
+{name:'화이트 자스민',species:'자스민',color:'white',peak:[5,6],yr:false,occ:['thanks'],rom:false,meaning:'친절함과 우정을 상징해요.'},
+{name:'퍼플 제비꽃',species:'제비꽃',color:'purple',peak:[3,4],yr:false,occ:['thanks'],rom:false,meaning:'겸손하고 겸허한 마음을 담고 있어요.'},
+{name:'화이트 냉이꽃',species:'냉이꽃',color:'white',peak:[3,4],yr:false,occ:['none'],rom:false,meaning:'소박함과 겸손을 상징해요.'},
+{name:'퍼플 콩제비꽃',species:'콩제비꽃',color:'purple',peak:[3,4],yr:false,occ:['none'],rom:false,meaning:'소박한 아름다움을 상징해요.'},
+{name:'퍼플 팬지',species:'팬지',color:'purple',peak:[3,4,10,11],yr:true,occ:['none','comfort'],rom:false,meaning:'깊은 생각과 사색을 상징해요.'},
+{name:'블루 네모필라',species:'네모필라',color:'blue',peak:[4,5],yr:false,occ:['comfort'],rom:true,meaning:'그리운 마음을 담은 은은한 파란빛 꽃이에요.'},
+{name:'화이트 아마존릴리',species:'아마존릴리',color:'white',peak:[],yr:true,occ:['celebrate'],rom:false,meaning:'청초하고 단정한 인상을 더해요.'},
+];
+
+/* POINT */
+const POINT_DB = [
+{name:'안개꽃',species:'안개꽃',peak:[],yr:true,meaning:'깨끗한 마음과 사랑의 성공을 상징해요.'},
+{name:'천일홍',species:'천일홍',peak:[9,10],yr:true,meaning:'불변의 사랑을 상징해요.'},
+{name:'토끼풀',species:'토끼풀',peak:[5,6],yr:true,meaning:'행운과 희망을 상징해요.'},
+{name:'스타티스',species:'스타티스',peak:[6,7,8],yr:true,meaning:'변치 않는 마음을 상징해요.'},
+];
+
+/* GREEN - 매번 유칼립투스만 나오지 않도록 여러 종을 무작위로 섞어요 */
+const GREEN_DB = [
+{name:'유칼립투스',species:'유칼립투스',meaning:'싱그러움과 은은한 향으로 꽃다발을 자연스럽게 이어줘요.'},
+{name:'올리브 가지',species:'올리브',meaning:'평화와 화합의 분위기를 더해요.'},
+{name:'고사리 잎',species:'고사리',meaning:'싱그럽고 자연스러운 생동감을 더해요.'},
+{name:'세이지 잎',species:'세이지',meaning:'차분한 지혜와 은은한 향을 더해요.'},
+{name:'갈대 줄기',species:'갈대',meaning:'유연함과 적응력을 상징해요.'},
+{name:'담쟁이덩굴',species:'담쟁이덩굴',meaning:'끈끈한 우정과 결합을 상징해요.'},
+{name:'코키아 잎',species:'코키아',meaning:'부드럽고 몽환적인 실루엣을 더해요.'},
+];
+
+const REASON_MEANING = {
+  birthday:'태어난 날을 축하하는 마음을 담았어요.',
+  anniversary:'함께한 시간이 앞으로도 오래 이어지길 바라는 마음을 담았어요.',
+  confession:'설레는 마음을 조심스레 전해요.',
+  celebrate:'축하하는 마음을 가득 담았어요.',
+  thanks:'고마운 마음을 꽃에 실어 보내요.',
+  comfort:'지친 마음에 작은 위로가 되길 바라요.',
+  cheer:'응원하는 마음을 담아 힘을 전해요.',
+  none:'그냥, 생각나서 준비한 마음이에요.',
+};
+
+const state = { reason:null, reasonText:'', target:null, targetText:'', gender:null, budget:null, month:null, colors:[] };
+
+/* ================= SVG 부케 일러스트 ================= */
+function petal(cx, cy, r, color){ return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="0.95"/>`; }
+function stemLine(x1,y1,x2,y2,color){ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`; }
+function leafShape(cx,cy,rot,color){ return `<ellipse cx="${cx}" cy="${cy}" rx="6" ry="2.4" fill="${color}" transform="rotate(${rot} ${cx} ${cy})"/>`; }
+function bouquetSVG(step, accent){
+  const c = accent || '#C77B86'; let s = '';
+  s += `<path d="M18 55 L46 55 L40 68 L24 68 Z" fill="#EFE6D6" stroke="#33291F22" />`;
+  s += stemLine(32,55,26,34,'#8A9A7E') + stemLine(32,55,32,30,'#8A9A7E') + stemLine(32,55,38,34,'#8A9A7E');
+  if(step>=1){ s += leafShape(22,45,-30,'#8A9A7E') + leafShape(42,45,30,'#8A9A7E'); }
+  if(step>=2){ s += petal(24,32,5,'#EFD4D8') + petal(40,32,5,'#EFD4D8'); }
+  if(step>=3){ s += petal(20,26,6.5,'#E7C9CE') + petal(44,26,6.5,'#E7C9CE'); }
+  if(step>=4){ s += petal(32,20,9,c); s += petal(32,20,4,'#fff8f2'); }
+  return s;
+}
+document.getElementById('home-bouquet-svg').innerHTML = bouquetSVG(4,'#C77B86');
+document.getElementById('loading-svg').innerHTML = bouquetSVG(4,'#C77B86');
+function renderMini(step){
+  ['q1','q2','q3','q4','q5','q6'].forEach((q,i)=>{
+    const el = document.getElementById('mini-bouquet-'+q);
+    const accentVal = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C77B86';
+    if(el) el.innerHTML = bouquetSVG(Math.min(step, Math.ceil((i+1)*4/6)), accentVal);
+  });
+}
+renderMini(0);
+
+/* ================= 옵션 렌더링 ================= */
+function renderReasons(){
+  document.getElementById('opts-reason').innerHTML = REASONS.map(r=>`
+    <div class="opt ${r.wide?'wide':''}" data-id="${r.id}" onclick="selectReason('${r.id}')"><span>${r.label}</span><span class="tag">${r.icon}</span></div>`).join('');
+}
+function selectReason(id){
+  state.reason = id;
+  document.querySelectorAll('#opts-reason .opt').forEach(o=>o.classList.toggle('selected', o.dataset.id===id));
+  const wrap = document.getElementById('reason-custom-wrap'), btn = document.getElementById('reason-next-btn');
+  if(id==='custom'){ wrap.classList.add('show'); btn.style.display='block'; btn.disabled = state.reasonText.trim().length===0; document.getElementById('reason-custom-input').focus(); }
+  else { wrap.classList.remove('show'); btn.style.display='none'; setTimeout(()=>goTo('q2'), 260); }
+}
+function onCustomReasonInput(){
+  state.reasonText = document.getElementById('reason-custom-input').value;
+  document.getElementById('reason-next-btn').disabled = state.reasonText.trim().length===0;
+}
+
+function renderTargets(){
+  document.getElementById('opts-target').innerHTML = TARGETS.map(t=>`
+    <div class="opt ${t.wide?'wide':''}" data-id="${t.id}" onclick="selectTarget('${t.id}')"><span>${t.label}</span><span class="tag">${t.icon}</span></div>`).join('');
+}
+function selectTarget(id){
+  state.target = id;
+  document.querySelectorAll('#opts-target .opt').forEach(o=>o.classList.toggle('selected', o.dataset.id===id));
+  const wrap = document.getElementById('target-custom-wrap'), btn = document.getElementById('target-next-btn');
+  if(id==='custom'){ wrap.classList.add('show'); btn.style.display='block'; btn.disabled = state.targetText.trim().length===0; document.getElementById('target-custom-input').focus(); }
+  else { wrap.classList.remove('show'); btn.style.display='none'; setTimeout(()=>goTo('q3'), 260); }
+}
+function onCustomTargetInput(){
+  state.targetText = document.getElementById('target-custom-input').value;
+  document.getElementById('target-next-btn').disabled = state.targetText.trim().length===0;
+}
+
+function renderGenders(){
+  document.getElementById('opts-gender').innerHTML = GENDERS.map(g=>`
+    <div class="opt ${g.wide?'wide':''}" data-id="${g.id}" onclick="selectGender('${g.id}')"><span>${g.label}</span><span class="tag">${g.icon}</span></div>`).join('');
+}
+function selectGender(id){
+  state.gender = id;
+  document.querySelectorAll('#opts-gender .opt').forEach(o=>o.classList.toggle('selected', o.dataset.id===id));
+  setTimeout(()=>goTo('q4'), 260);
+}
+
+function renderBudgets(){
+  const wrap = document.getElementById('opts-budget');
+  wrap.innerHTML = BUDGETS.map(b=>`
+    <div class="budget-opt" data-id="${b.id}" onclick="selectBudget(${b.id})"><div><div class="amt">${b.label}</div><div class="desc">${b.desc}</div></div></div>`).join('') + `
+    <div class="budget-opt" data-id="custom" onclick="selectBudgetCustom()"><div><div class="amt">직접 입력</div><div class="desc">원하는 금액을 입력해요</div></div></div>`;
+}
+function selectBudget(id){
+  state.budget = id;
+  document.getElementById('budget-custom-wrap').classList.remove('show');
+  document.getElementById('budget-next-btn').style.display='none';
+  document.querySelectorAll('#opts-budget .budget-opt').forEach(o=>o.classList.toggle('selected', o.dataset.id===String(id)));
+  setTimeout(()=>goTo('q5'), 260);
+}
+function selectBudgetCustom(){
+  document.querySelectorAll('#opts-budget .budget-opt').forEach(o=>o.classList.toggle('selected', o.dataset.id==='custom'));
+  document.getElementById('budget-custom-wrap').classList.add('show');
+  document.getElementById('budget-next-btn').style.display='block';
+  document.getElementById('budget-custom-input').focus();
+}
+function onBudgetCustomInput(){
+  const v = parseInt((document.getElementById('budget-custom-input').value||'').replace(/[^0-9]/g,''),10);
+  document.getElementById('budget-next-btn').disabled = !(v>0);
+}
+function confirmBudgetCustom(){
+  const v = parseInt((document.getElementById('budget-custom-input').value||'').replace(/[^0-9]/g,''),10);
+  if(!(v>0)) return; state.budget = v; goTo('q5');
+}
+
+function renderMonths(){
+  const grid = document.getElementById('opts-month');
+  grid.innerHTML = MONTHS.map(m=>`<div class="month-cell" data-id="${m}" onclick="selectMonth(${m})">${m}월</div>`).join('')
+    + `<div class="month-cell month-any" data-id="0" onclick="selectMonth(0)">아직 잘 모르겠어요</div>`;
+}
+function selectMonth(m){
+  state.month = m===0 ? null : m;
+  document.querySelectorAll('#opts-month .month-cell').forEach(o=>o.classList.toggle('selected', Number(o.dataset.id)===m));
+  setTimeout(()=>goTo('q6'), 260);
+}
+
+function renderColors(){
+  document.getElementById('opts-color').innerHTML = COLORS.map(c=>`
+    <div class="color-cell ${c.hex?'':'none-cell'}" data-id="${c.id}" onclick="selectColor('${c.id}')">
+      <div class="swatch" style="${c.hex?`background:${c.hex};${c.border?'border-color:#e3dcc9':''}`:''}"></div>
+      <div class="order-badge"></div><span>${c.label}</span>
+    </div>`).join('');
+}
+function refreshColorUI(){
+  document.querySelectorAll('#opts-color .color-cell').forEach(o=>{
+    const idx = state.colors.indexOf(o.dataset.id);
+    o.classList.toggle('selected', idx>-1);
+    const badge = o.querySelector('.order-badge');
+    badge.textContent = (idx>-1 && o.dataset.id!=='none') ? idx+1 : '';
+  });
+  document.getElementById('submit-btn').disabled = state.colors.length===0;
+}
+function selectColor(id){
+  if(id==='none'){ state.colors = state.colors[0]==='none' ? [] : ['none']; }
+  else {
+    state.colors = state.colors.filter(c=>c!=='none');
+    const idx = state.colors.indexOf(id);
+    if(idx>-1){ state.colors.splice(idx,1); }
+    else { if(state.colors.length>=3){ refreshColorUI(); return; } state.colors.push(id); }
+  }
+  refreshColorUI();
+  const first = state.colors.find(c=>c!=='none');
+  if(first){ const c = COLORS.find(x=>x.id===first); if(c && c.hex){ document.documentElement.style.setProperty('--accent', c.hex); document.documentElement.style.setProperty('--accent-soft', c.hex+'2A'); } }
+}
+
+renderReasons(); renderTargets(); renderGenders(); renderBudgets(); renderMonths(); renderColors();
+
+/* ================= 화면 전환 ================= */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const stepMap = {home:0,q1:0,q2:1,q3:2,q4:3,q5:3,q6:4,loading:4,result:4};
+  renderMini(stepMap[id] ?? 0);
+}
+function startLoading(){ goTo('loading'); setTimeout(()=>{ buildResult(); goTo('result'); }, 1400); }
+
+/* ================= 추천 알고리즘 ================= */
+function budgetTier(b){ if(b<=10000) return 1; if(b<=20000) return 2; if(b<=30000) return 3; if(b<=50000) return 4; return 5; }
+function colorMatch(entryColor, wantedArr){
+  if(!wantedArr || wantedArr.length===0 || wantedArr.includes('none')) return true;
+  return wantedArr.some(w=>{ const norm = COLOR_ALIAS[w] || w; return entryColor===w || entryColor===norm || COLOR_ALIAS[entryColor]===w; });
+}
+function seasonScore(entry, month){ let s = entry.yr ? 1 : 0; if(month && entry.peak && entry.peak.includes(month)) s += 2; return s; }
+function occasionScore(entry, reasonId){ if(!entry.occ || !reasonId) return 0; return entry.occ.includes(reasonId) ? 2 : 0; }
+function totalScore(entry, month, reasonId){ return seasonScore(entry, month) + occasionScore(entry, reasonId); }
+
+function romanticAllowed(){
+  if(state.target==='lover') return true;
+  if(state.reason==='confession') return true;
+  if(state.target==='custom'){ const t = state.targetText||''; if(/연인|남자친구|여자친구|썸|짝사랑|애인/.test(t)) return true; }
+  return false;
+}
+
+function pickMain(colors, month, reasonId){
+  const allowRom = romanticAllowed();
+  let base = allowRom ? MAIN_DB.slice() : MAIN_DB.filter(f=>!f.rom);
+  if(base.length===0) base = MAIN_DB.slice();
+  let pool = base.filter(f=>colorMatch(f.color, colors));
+  if(pool.length===0) pool = base;
+  if(month){ const seasonal = pool.filter(f=>f.yr || (f.peak && f.peak.includes(month))); if(seasonal.length) pool = seasonal; }
+  pool = pool.slice().sort((a,b)=> totalScore(b,month,reasonId)-totalScore(a,month,reasonId));
+  return pool[0];
+}
+function pickSub(colors, month, reasonId, excludeSpecies){
+  const allowRom = romanticAllowed();
+  let base = (allowRom ? SUB_DB.slice() : SUB_DB.filter(f=>!f.rom)).filter(f=> f.species!==excludeSpecies );
+  if(base.length===0) base = SUB_DB.filter(f=> f.species!==excludeSpecies );
+  const colored = base.filter(f=>colorMatch(f.color, colors));
+  let pool = colored.length ? colored : base;
+  pool = pool.slice().sort((a,b)=> totalScore(b,month,reasonId)-totalScore(a,month,reasonId));
+  return pool[0];
+}
+function pickPoint(month){
+  const withPeak = POINT_DB.filter(f=>f.peak && f.peak.includes(month));
+  const pool = withPeak.length ? withPeak : POINT_DB;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function pickGreen(){ return GREEN_DB[Math.floor(Math.random()*GREEN_DB.length)]; }
+
+function buildResult(){
+  const tier = budgetTier(state.budget || 30000);
+  const mainCount = [1,2,3,4,6][tier-1];
+  const hasSub = tier>=3, hasPoint = tier>=2, hasGreen = tier>=1;
+
+  const main = pickMain(state.colors, state.month, state.reason);
+  const sub = hasSub ? pickSub(state.colors, state.month, state.reason, main.species) : null;
+  const point = hasPoint ? pickPoint(state.month) : null;
+  const green = hasGreen ? pickGreen() : null;
+
+  const reasonLabel = state.reason==='custom' ? (state.reasonText.trim() || '특별한 순간') : (REASONS.find(r=>r.id===state.reason)?.label || '');
+  const targetLabel = state.target==='custom' ? (state.targetText.trim() || '') : (TARGETS.find(t=>t.id===state.target)?.label || '');
+
+  const colorLabels = state.colors.filter(c=>c!=='none').map(id=>COLORS.find(c=>c.id===id)?.label).filter(Boolean);
+  const colorLabel = colorLabels.length ? colorLabels.join('·')+' ' : '';
+
+  const lastWord = targetLabel || reasonLabel || '부케';
+  const eul = josaEul(lastWord);
+  const title = `${reasonLabel}${targetLabel? (' '+targetLabel):''}${eul} 위한 ${colorLabel}부케`.replace(/\s+/g,' ').trim();
+
+  const low = Math.round((state.budget||30000)*0.93/1000)*1000;
+  const high = Math.round((state.budget||30000)*1.07/1000)*1000;
+
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-price').textContent = `약 ${low.toLocaleString()}~${high.toLocaleString()}원`;
+  const accentHex = (state.colors.find(c=>c!=='none') && COLORS.find(c=>c.id===state.colors[0])?.hex) || '#C77B86';
+  document.getElementById('result-bouquet-svg').innerHTML = bouquetSVG(4, accentHex);
+
+  const rows = [];
+  rows.push({role:'MAIN', name:main.name, amt:`${mainCount}송이`, meaning:main.meaning});
+  if(sub) rows.push({role:'SUB', name:sub.name, amt:'2~3송이', meaning:sub.meaning});
+  if(point) rows.push({role:'POINT', name:point.name, amt:'1단', meaning:point.meaning});
+  if(green) rows.push({role:'GREEN', name:green.name, amt:'적당량', meaning:green.meaning});
+  window.__currentRows = rows;
+
+  document.getElementById('compose-list').innerHTML = rows.map((r,i)=>`
+    <div class="compose-row" onclick="openModal(${i})">
+      <div class="compose-role">${r.role}</div><div class="compose-mid">${r.name}</div>
+      <div class="compose-amt">${r.amt}</div><div class="compose-arrow">›</div>
+    </div>`).join('');
+
+  document.getElementById('meaning-list').innerHTML = rows.map(r=>`
+    <div class="meaning-card"><div class="meaning-flower">${r.name}</div><div class="meaning-text">${r.meaning}</div></div>`).join('');
+
+  let messageText;
+  if(state.reason==='custom'){ const t = state.reasonText.trim() || '오늘'; messageText = `${t}${josaRa(t)} 마음을 담았어요.`; }
+  else { messageText = REASON_MEANING[state.reason] || '오늘의 마음을 담았어요.'; }
+  document.getElementById('message-card').textContent = `“${messageText}”`;
+}
+
+/* ================= 꽃 상세 모달 (사진 없이 의미만) ================= */
+function openModal(idx){
+  const r = window.__currentRows[idx];
+  document.getElementById('modal-role').textContent = r.role;
+  document.getElementById('modal-name').textContent = r.name;
+  document.getElementById('modal-meaning').textContent = r.meaning;
+  document.getElementById('flower-modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('flower-modal').classList.remove('show'); }
+</script>
+</body>
+</html>
